@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Broker Intent MCP — compliance-first, broker-neutralny projekt MCP dla polskich inwestorów. Publiczne RFC, model zagrożeń i dokumentacja zgodności.">
+  <meta name="theme-color" content="#07111f">
+  <meta property="og:title" content="Broker Intent MCP — Polish">
+  <meta property="og:description" content="Publiczne RFC dla bezpiecznej, audytowalnej warstwy analizy portfela, kontroli ryzyka i przygotowywania intencji zleceń.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://krzysieksko.github.io/broker-intent-mcp-polish/">
+  <title>Broker Intent MCP — Polish</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --bg-soft: #0b1728;
+      --surface: rgba(15, 29, 48, 0.78);
+      --surface-strong: #10213a;
+      --border: rgba(145, 176, 216, 0.2);
+      --text: #edf5ff;
+      --muted: #9eb1c9;
+      --accent: #64d9c5;
+      --accent-strong: #8aead9;
+      --blue: #70a8ff;
+      --warning: #ffc86b;
+      --max: 1120px;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(78, 168, 255, 0.18), transparent 34rem),
+        radial-gradient(circle at 88% 22%, rgba(59, 218, 190, 0.12), transparent 28rem),
+        linear-gradient(180deg, #07111f 0%, #091421 55%, #06101c 100%);
+      line-height: 1.65;
+    }
+
+    a { color: inherit; }
+
+    a:focus-visible {
+      outline: 3px solid var(--warning);
+      outline-offset: 4px;
+      border-radius: 8px;
+    }
+
+    .shell {
+      width: min(calc(100% - 40px), var(--max));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border: 1px solid rgba(100, 217, 197, 0.4);
+      border-radius: 12px;
+      background: rgba(100, 217, 197, 0.1);
+      color: var(--accent-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+    }
+
+    .topnav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .topnav a {
+      text-decoration: none;
+    }
+
+    .topnav a:hover { color: var(--text); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.7fr);
+      gap: 56px;
+      align-items: center;
+      padding: 84px 0 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      color: var(--accent-strong);
+      font-size: 13px;
+      font-weight: 760;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(100, 217, 197, 0.12);
+      content: "";
+    }
+
+    h1 {
+      max-width: 780px;
+      margin: 0;
+      font-size: clamp(44px, 7vw, 78px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .hero-copy {
+      max-width: 720px;
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 20px);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-weight: 720;
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .button.primary {
+      border-color: transparent;
+      background: var(--accent);
+      color: #061711;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      border-color: rgba(145, 176, 216, 0.48);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .button.primary:hover { background: var(--accent-strong); }
+
+    .status-card {
+      padding: 28px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(19, 39, 66, 0.88), rgba(10, 23, 39, 0.88));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.22);
+    }
+
+    .status-card h2 {
+      margin: 0 0 20px;
+      font-size: 14px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 13px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status-row strong {
+      color: var(--text);
+      text-align: right;
+    }
+
+    .status-row .pending { color: var(--warning); }
+
+    section { padding: 68px 0; }
+
+    .section-kicker {
+      margin: 0 0 8px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 760;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .section-lead {
+      max-width: 730px;
+      margin: 18px 0 0;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 34px;
+    }
+
+    .card {
+      min-height: 210px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(100, 217, 197, 0.45);
+      background: var(--surface-strong);
+    }
+
+    .card-number {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .card h3 {
+      margin: 26px 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .boundary {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 42px;
+      align-items: start;
+      padding: 34px;
+      border: 1px solid rgba(255, 200, 107, 0.24);
+      border-radius: var(--radius);
+      background: rgba(255, 200, 107, 0.055);
+    }
+
+    .boundary h2 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 40px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .boundary ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .boundary li + li { margin-top: 10px; }
+
+    .flow {
+      margin-top: 32px;
+      padding: 24px;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: #06101c;
+      color: #c5d7ec;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      white-space: pre;
+    }
+
+    footer {
+      margin-top: 40px;
+      padding: 34px 0 46px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-row a { color: var(--text); }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding-top: 58px; }
+      .status-card { max-width: 560px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .boundary { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(calc(100% - 28px), var(--max)); }
+      .topnav a:not(:last-child) { display: none; }
+      .hero { gap: 36px; padding: 46px 0 42px; }
+      .grid { grid-template-columns: 1fr; }
+      .card { min-height: 0; }
+      section { padding: 48px 0; }
+      .boundary { padding: 24px; }
+      .footer-row { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button, .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="./" aria-label="Broker Intent MCP — strona główna">
+      <span class="brand-mark" aria-hidden="true">MCP</span>
+      <span>Broker Intent MCP</span>
+    </a>
+    <nav class="topnav" aria-label="Główna nawigacja">
+      <a href="#dokumentacja">Dokumentacja</a>
+      <a href="#bezpieczenstwo">Bezpieczeństwo</a>
+      <a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish" rel="noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="shell hero">
+      <div>
+        <div class="eyebrow">Compliance-first · Publiczne RFC</div>
+        <h1>Bezpieczna intencja przed wykonaniem zlecenia.</h1>
+        <p class="hero-copy">
+          Broker-neutralny projekt MCP do analizy portfela, kontroli ryzyka i
+          przygotowywania audytowalnych intencji zleceń dla polskich inwestorów.
+          W profilu eMakler wykonanie pozostaje ręczne.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/rfcs/0001-initial-scope.md">Przeczytaj RFC-0001</a>
+          <a class="button" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/discussions/2">Dołącz do dyskusji</a>
+        </div>
+      </div>
+
+      <aside class="status-card" aria-label="Status projektu">
+        <h2>Status Etapu 0</h2>
+        <div class="status-row"><span>Faza</span><strong>Publiczne RFC</strong></div>
+        <div class="status-row"><span>Bramka</span><strong class="pending">PENDING_PUBLIC_REVIEW</strong></div>
+        <div class="status-row"><span>Koniec konsultacji</span><strong>6 września 2026</strong></div>
+        <div class="status-row"><span>Wykonanie zleceń</span><strong>Poza zakresem</strong></div>
+        <div class="status-row"><span>Licencja</span><strong>Apache-2.0</strong></div>
+      </aside>
+    </div>
+
+    <section id="dokumentacja" class="shell">
+      <p class="section-kicker">Dokumentacja</p>
+      <h2 class="section-title">Jedno miejsce dla zakresu, dowodów i decyzji projektowych.</h2>
+      <p class="section-lead">
+        Etap 0 jest celowo dokumentacyjny. Każde twierdzenie o integracji powinno
+        mieć źródło, a każdy adapter wykonawczy wymaga osobnego RFC.
+      </p>
+
+      <div class="grid">
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/rfcs/0001-initial-scope.md">
+          <span class="card-number">01 / RFC</span>
+          <h3>Zakres i architektura</h3>
+          <p>Cel projektu, granice odpowiedzialności, model danych i warunki przyszłej implementacji.</p>
+        </a>
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/STAGE0_STATUS.md">
+          <span class="card-number">02 / STATUS</span>
+          <h3>Etap 0 i bramka</h3>
+          <p>Terminy konsultacji, lista kontrolna oraz kryteria Accepted, Revised i Rejected.</p>
+        </a>
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/ROADMAP.md">
+          <span class="card-number">03 / PLAN</span>
+          <h3>Roadmap wdrożenia</h3>
+          <p>Etapy prowadzące od publicznego RFC do bezpiecznych, testowalnych komponentów.</p>
+        </a>
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/threat-model.md">
+          <span class="card-number">04 / SECURITY</span>
+          <h3>Model zagrożeń</h3>
+          <p>Sekrety, prompt injection, błędne zlecenia, idempotencja i granice zaufania.</p>
+        </a>
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/compliance/emakler-profile.md">
+          <span class="card-number">05 / COMPLIANCE</span>
+          <h3>Profil eMakler</h3>
+          <p>Dozwolone operacje read-only, ręczne przekazanie zlecenia i wykluczenia wykonawcze.</p>
+        </a>
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/docs/compliance/export-api-register.md">
+          <span class="card-number">06 / EVIDENCE</span>
+          <h3>Rejestr eksportów i API</h3>
+          <p>Potwierdzone kanały, oficjalne źródła oraz jawnie oznaczone luki dowodowe.</p>
+        </a>
+      </div>
+    </section>
+
+    <section id="bezpieczenstwo" class="shell">
+      <div class="boundary">
+        <div>
+          <p class="section-kicker">Granica bezpieczeństwa</p>
+          <h2>Projekt nie loguje się do eMaklera i nie składa zleceń.</h2>
+        </div>
+        <ul>
+          <li>Brak przechowywania haseł, tokenów, cookies i kodów MFA.</li>
+          <li>Brak prywatnych endpointów, reverse engineeringu i automatyzacji interfejsu.</li>
+          <li>Brak narzędzi MCP do składania, modyfikowania lub anulowania zleceń.</li>
+          <li>Dozwolone są importy użytkownika, analiza, kontrola ryzyka i ręczny handoff.</li>
+        </ul>
+      </div>
+
+      <div class="flow" role="img" aria-label="Schemat przepływu od klienta MCP przez analizę i kontrolę ryzyka do ręcznego wykonania zlecenia">Klient MCP
+    │
+    ▼
+Capability / Policy Gateway
+    │
+    ├── Import danych użytkownika
+    ├── Analiza portfela
+    ├── Kontrola ryzyka
+    └── Niezmienna intencja + audit log
+                         │
+                         ▼
+                 Ręczny order ticket
+                         │
+                         ▼
+              Oficjalny kanał brokera</div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-row">
+      <span>Nieoficjalny projekt open source. Nie jest powiązany ani zatwierdzony przez mBank S.A.</span>
+      <span><a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/DISCLAIMER.md">Zastrzeżenia</a> · <a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/LICENSE">Apache-2.0</a></span>
+    </div>
+  </footer>
+</body>
+</html>
