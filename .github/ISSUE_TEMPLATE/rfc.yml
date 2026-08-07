@@ -1,0 +1,43 @@
+name: Propozycja RFC
+description: Zaproponuj zmianę architektury, zakresu lub nowy profil brokera.
+title: "RFC: "
+labels:
+  - rfc
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: Jaki konkretny problem ma zostać rozwiązany?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proponowane rozwiązanie
+      description: Opisz capability, przepływ danych i granice odpowiedzialności.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Oficjalne źródła i uprawnienia
+      description: Podaj dokumentację, warunki dostępu i datę weryfikacji.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Ryzyka i zabezpieczenia
+      description: Opisz auth, scopes, idempotencję, sandbox i audit.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Potwierdzenia
+      options:
+        - label: Zgłoszenie nie zawiera sekretów ani danych prawdziwego rachunku.
+          required: true
+        - label: Propozycja nie opiera się na automatyzacji UI ani prywatnym API.
+          required: true

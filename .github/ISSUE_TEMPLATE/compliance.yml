@@ -1,0 +1,39 @@
+name: Uwaga zgodności lub źródło
+description: Zgłoś zmianę regulaminu, oficjalną dokumentację albo błąd w profilu.
+title: "Compliance: "
+labels:
+  - compliance
+body:
+  - type: input
+    id: broker
+    attributes:
+      label: Broker lub usługa
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Oficjalne źródło
+      description: Bezpośredni URL do regulaminu lub dokumentacji.
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Data dostępu lub obowiązywania
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Wpływ na projekt
+      description: Co należy zmienić w capability, kodzie lub dokumentacji?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Prywatność
+      options:
+        - label: Zgłoszenie nie zawiera sekretów ani danych rachunku.
+          required: true
