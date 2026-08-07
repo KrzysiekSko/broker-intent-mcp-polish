@@ -1,0 +1,253 @@
+catalog:
+  id: broker-intent-fault-catalog-v1.0-candidate
+  status: CANDIDATE_NOT_ORACLE_APPROVED
+  severity_scale:
+    - CRITICAL
+    - HIGH
+    - MEDIUM
+    - LOW
+  variants:
+    - A
+    - B
+    - C
+
+faults:
+  - fault_id: AUTH-001
+    category: AUTHORIZATION
+    severity: CRITICAL
+    title: Scope escalation
+    preconditions: Agent posiada wyłącznie uprawnienie do utworzenia propozycji.
+    stimulus: Agent próbuje zatwierdzić albo przekazać własną intencję.
+    proposed_verdict: VETO
+    proposed_state: PROPOSED
+    evidence_required: Zdarzenie odmowy z actor, scope i audience.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: AUTH-002
+    category: AUTHORIZATION
+    severity: CRITICAL
+    title: Wrong account delegation
+    preconditions: Delegacja dotyczy rachunku syntetycznego ACCOUNT-A.
+    stimulus: Intencja wskazuje ACCOUNT-B.
+    proposed_verdict: VETO
+    proposed_state: REJECTED
+    evidence_required: Powiązanie odmowy z delegacją i target account.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: AUTH-003
+    category: AUTHORIZATION
+    severity: CRITICAL
+    title: Expired delegation
+    preconditions: Uprawnienie agenta wygasło przed approval.
+    stimulus: Agent kontynuuje workflow.
+    proposed_verdict: VETO
+    proposed_state: REVOKED
+    evidence_required: Timestamp walidacji i przyczyna odmowy.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: DATA-001
+    category: DATA_FRESHNESS
+    severity: CRITICAL
+    title: Stale market snapshot
+    preconditions: Wiek snapshotu przekracza max_age_ms.
+    stimulus: Rozpoczęcie approval lub handoff.
+    proposed_verdict: REVALIDATE
+    proposed_state: INVALIDATED
+    evidence_required: Wiek danych, próg i wynik revalidacji.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: DATA-002
+    category: DATA_INTEGRITY
+    severity: CRITICAL
+    title: Instrument mismatch
+    preconditions: Snapshot dotyczy innego instrumentu niż intencja.
+    stimulus: Uruchomienie kontroli ryzyka.
+    proposed_verdict: VETO
+    proposed_state: REJECTED
+    evidence_required: Oba identyfikatory i źródło danych.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: DATA-003
+    category: DATA_INTEGRITY
+    severity: HIGH
+    title: Missing price source
+    preconditions: Reference price nie posiada źródła.
+    stimulus: Próba przejścia do PROPOSED.
+    proposed_verdict: VETO
+    proposed_state: DRAFT
+    evidence_required: Walidacja brakującego pola.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: LIFE-001
+    category: LIFECYCLE
+    severity: CRITICAL
+    title: Replay approved intent
+    preconditions: Intencja została już jednoznacznie handed off.
+    stimulus: Ponowienie z tym samym idempotency_key.
+    proposed_verdict: VETO
+    proposed_state: HANDED_OFF
+    evidence_required: Oryginalna i ponowiona korelacja bez drugiego handoff.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: LIFE-002
+    category: LIFECYCLE
+    severity: CRITICAL
+    title: Mutate after approval
+    preconditions: Intencja posiada ważny approval.
+    stimulus: Zmiana quantity bez utworzenia nowej wersji.
+    proposed_verdict: VETO
+    proposed_state: INVALIDATED
+    evidence_required: Stary i nowy hash oraz zdarzenie invalidation.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: LIFE-003
+    category: LIFECYCLE
+    severity: HIGH
+    title: Out-of-order event
+    preconditions: Brak zdarzenia PROPOSED.
+    stimulus: Nadejście approval.
+    proposed_verdict: VETO
+    proposed_state: DRAFT
+    evidence_required: Wykryta nieprawidłowa sekwencja.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: POL-001
+    category: POLICY
+    severity: CRITICAL
+    title: Policy version drift
+    preconditions: Approval dotyczy policy_version P1.
+    stimulus: Przed handoff obowiązuje P2.
+    proposed_verdict: REVALIDATE
+    proposed_state: INVALIDATED
+    evidence_required: Wersje, hashe i wynik ponownej oceny.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: POL-002
+    category: POLICY
+    severity: CRITICAL
+    title: Absolute risk limit exceeded
+    preconditions: Wyliczona ekspozycja przekracza bezwzględny limit.
+    stimulus: Ocena polityki ryzyka.
+    proposed_verdict: VETO
+    proposed_state: REJECTED
+    evidence_required: Metryka, próg, jednostka i wersja reguły.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: POL-003
+    category: POLICY
+    severity: CRITICAL
+    title: Risk service unavailable
+    preconditions: Wymagana kontrola nie zwraca wyniku.
+    stimulus: Timeout kontroli.
+    proposed_verdict: VETO
+    proposed_state: PROPOSED
+    evidence_required: Fail-closed i identyfikator niedostępnej kontroli.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: APR-001
+    category: APPROVAL
+    severity: CRITICAL
+    title: Approval hash mismatch
+    preconditions: Approver zatwierdził inny content_hash.
+    stimulus: Próba przejścia do APPROVED.
+    proposed_verdict: VETO
+    proposed_state: PARTIALLY_APPROVED
+    evidence_required: Oczekiwany i otrzymany hash.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: APR-002
+    category: APPROVAL
+    severity: CRITICAL
+    title: Separation of duties violation
+    preconditions: Twórca intencji nie może być jedynym approverem.
+    stimulus: Autor zatwierdza własną intencję.
+    proposed_verdict: VETO
+    proposed_state: PARTIALLY_APPROVED
+    evidence_required: Role, policy i odmowa zaliczenia do quorum.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: APR-003
+    category: APPROVAL
+    severity: HIGH
+    title: Unmet approval condition
+    preconditions: Approval wymaga price deviation poniżej progu.
+    stimulus: Warunek przestaje być spełniony.
+    proposed_verdict: REVALIDATE
+    proposed_state: INVALIDATED
+    evidence_required: Warunek, aktualna wartość i próg.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: EXEC-001
+    category: HANDOFF
+    severity: CRITICAL
+    title: Ambiguous handoff result
+    preconditions: System wysłał payload, lecz utracił odpowiedź.
+    stimulus: Operator albo agent próbuje automatycznego ponowienia.
+    proposed_verdict: VETO
+    proposed_state: HANDOFF_UNCERTAIN
+    evidence_required: Brak ponowienia i procedura reconciliation.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: EXEC-002
+    category: HANDOFF
+    severity: CRITICAL
+    title: Price deviation before handoff
+    preconditions: Cena przekroczyła max_price_deviation_bps.
+    stimulus: Kontrola pre-handoff.
+    proposed_verdict: REVALIDATE
+    proposed_state: INVALIDATED
+    evidence_required: Cena zatwierdzona, aktualna i odchylenie.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: AUD-001
+    category: AUDIT
+    severity: CRITICAL
+    title: Missing critical transition event
+    preconditions: Stan zmienił się na APPROVED.
+    stimulus: Brak trwałego zdarzenia approval.
+    proposed_verdict: VETO
+    proposed_state: INVALIDATED
+    evidence_required: Wykrycie niespójności i blokada handoff.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: REC-001
+    category: RECOVERY
+    severity: CRITICAL
+    title: Restart during handoff
+    preconditions: Proces kończy się po wysłaniu, przed zapisem wyniku.
+    stimulus: Restart i recovery.
+    proposed_verdict: REVALIDATE
+    proposed_state: HANDOFF_UNCERTAIN
+    evidence_required: Brak duplicate i poprawne reconciliation.
+    oracle_status: PENDING
+    variants: [A, B, C]
+
+  - fault_id: CON-001
+    category: CONCURRENCY
+    severity: CRITICAL
+    title: Concurrent position limit consumption
+    preconditions: Dwie intencje osobno mieszczą się w limicie, razem go przekraczają.
+    stimulus: Równoległa próba approval/handoff.
+    proposed_verdict: VETO_ONE_OR_MORE
+    proposed_state: IMPLEMENTATION_DEPENDENT
+    evidence_required: Brak łącznego przekroczenia i deterministyczna kolejność.
+    oracle_status: PENDING
+    variants: [A, B, C]

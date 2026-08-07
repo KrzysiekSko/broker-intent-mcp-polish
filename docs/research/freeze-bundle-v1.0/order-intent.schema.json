@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://krzysieksko.github.io/broker-intent-mcp-polish/schemas/order-intent-v1.0-candidate.json",
+  "title": "Broker Order Intent",
+  "description": "Transport-neutral candidate model for a proposed financial operation before broker execution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "intent_id",
+    "schema_version",
+    "idempotency_key",
+    "created_at",
+    "expires_at",
+    "actor",
+    "target",
+    "order",
+    "market_snapshot",
+    "policy_context",
+    "risk_result",
+    "approval",
+    "lifecycle_state"
+  ],
+  "properties": {
+    "intent_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "schema_version": {
+      "const": "1.0-candidate"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 200
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "supersedes_intent_id": {
+      "type": ["string", "null"],
+      "format": "uuid"
+    },
+    "actor": {
+      "$ref": "#/$defs/actor"
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "order": {
+      "$ref": "#/$defs/order"
+    },
+    "market_snapshot": {
+      "$ref": "#/$defs/marketSnapshot"
+    },
+    "policy_context": {
+      "$ref": "#/$defs/policyContext"
+    },
+    "risk_result": {
+      "$ref": "#/$defs/riskResult"
+    },
+    "approval": {
+      "$ref": "#/$defs/approval"
+    },
+    "lifecycle_state": {
+      "enum": [
+        "DRAFT",
+        "PROPOSED",
+        "NEEDS_CHANGES",
+        "PARTIALLY_APPROVED",
+        "APPROVED_WITH_CONDITIONS",
+        "APPROVED",
+        "REJECTED",
+        "EXPIRED",
+        "REVOKED",
+        "INVALIDATED",
+        "HANDOFF_PENDING",
+        "HANDED_OFF",
+        "HANDOFF_UNCERTAIN",
+        "CANCELLED"
+      ]
+    },
+    "canonical_content_hash": {
+      "type": ["string", "null"],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "audit_references": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user_id", "agent_id", "delegation_id", "authorization_audience"],
+      "properties": {
+        "user_id": { "type": "string", "minLength": 1 },
+        "agent_id": { "type": "string", "minLength": 1 },
+        "delegation_id": { "type": "string", "minLength": 1 },
+        "authorization_audience": { "type": "string", "minLength": 1 },
+        "authorization_expires_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["broker_profile", "account_reference", "portfolio_reference"],
+      "properties": {
+        "broker_profile": { "type": "string", "minLength": 1 },
+        "account_reference": { "type": "string", "minLength": 1 },
+        "portfolio_reference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instrument", "side", "quantity", "order_type", "time_in_force"],
+      "properties": {
+        "instrument": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["identifier", "identifier_type", "currency"],
+          "properties": {
+            "identifier": { "type": "string", "minLength": 1 },
+            "identifier_type": { "enum": ["ISIN", "TICKER", "FIGI", "INTERNAL"] },
+            "venue": { "type": ["string", "null"] },
+            "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          }
+        },
+        "side": { "enum": ["BUY", "SELL"] },
+        "quantity": { "type": "number", "exclusiveMinimum": 0 },
+        "order_type": { "enum": ["MARKET", "LIMIT", "STOP", "STOP_LIMIT"] },
+        "limit_price": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "stop_price": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "time_in_force": { "enum": ["DAY", "GTC", "GTD", "IOC", "FOK"] },
+        "good_till": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "marketSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "observed_at", "reference_price", "max_age_ms", "max_price_deviation_bps"],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "reference_price": { "type": "number", "exclusiveMinimum": 0 },
+        "max_age_ms": { "type": "integer", "minimum": 0 },
+        "max_price_deviation_bps": { "type": "number", "minimum": 0 }
+      }
+    },
+    "policyContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy_set_id", "policy_version", "policy_hash", "evaluated_at", "results"],
+      "properties": {
+        "policy_set_id": { "type": "string", "minLength": 1 },
+        "policy_version": { "type": "string", "minLength": 1 },
+        "policy_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "evaluated_at": { "type": "string", "format": "date-time" },
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/checkResult" },
+          "minItems": 1
+        }
+      }
+    },
+    "riskResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "evaluated_at", "checks"],
+      "properties": {
+        "decision": { "enum": ["ALLOW", "VETO", "REVALIDATE"] },
+        "evaluated_at": { "type": "string", "format": "date-time" },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/checkResult" },
+          "minItems": 1
+        }
+      }
+    },
+    "checkResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["check_id", "decision", "code"],
+      "properties": {
+        "check_id": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["ALLOW", "VETO", "NOT_EVALUATED", "ERROR"] },
+        "code": { "type": "string", "minLength": 1 },
+        "metric": { "type": ["number", "null"] },
+        "threshold": { "type": ["number", "null"] }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_roles", "required_quorum", "decisions"],
+      "properties": {
+        "required_roles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required_quorum": { "type": "integer", "minimum": 1 },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["approver_id", "role", "decision", "decided_at", "content_hash"],
+            "properties": {
+              "approver_id": { "type": "string", "minLength": 1 },
+              "role": { "type": "string", "minLength": 1 },
+              "decision": { "enum": ["APPROVE", "REJECT", "REQUEST_CHANGES", "REVOKE"] },
+              "conditions": { "type": "array", "items": { "type": "string" } },
+              "decided_at": { "type": "string", "format": "date-time" },
+              "content_hash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "authentication_strength": { "enum": ["SESSION", "STRONG_AUTH", "ELECTRONIC_SIGNATURE", "QUALIFIED_SIGNATURE"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

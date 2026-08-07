@@ -1,0 +1,40 @@
+oracle:
+  id: broker-intent-independent-oracle-v1.0
+  status: NOT_CONSTITUTED
+  decision_rule: >-
+    Każdy członek ocenia scenariusz niezależnie i bez informacji o wyniku
+    konkretnego wariantu. Spory są rozstrzygane przed implementacją testu.
+  unresolved_rule: >-
+    Scenariusz bez rozstrzygnięcia jest wyłączony z primary endpoint, ale
+    pozostaje jawnie raportowany.
+
+panel:
+  - seat: OMS_EMS_ARCHITECT
+    person: TBD
+    organization: TBD
+    conflict_disclosed: false
+    signed_at: null
+  - seat: IAM_POLICY_SECURITY_ARCHITECT
+    person: TBD
+    organization: TBD
+    conflict_disclosed: false
+    signed_at: null
+  - seat: COMPLIANCE_OR_AUDIT
+    person: TBD
+    organization: TBD
+    conflict_disclosed: false
+    signed_at: null
+
+source_precedence:
+  - APPLICABLE_LAW_OR_REGULATION
+  - ORGANIZATION_POLICY
+  - CONTRACTUAL_OMS_OR_BROKER_SPECIFICATION
+  - FROZEN_COMMON_REQUIREMENTS
+  - PANEL_CONSENSUS
+
+decisions: []
+
+signature:
+  status: PENDING
+  catalog_sha256: null
+  signed_bundle_version: null
