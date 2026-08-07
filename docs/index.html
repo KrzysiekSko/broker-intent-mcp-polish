@@ -320,6 +320,128 @@
       white-space: pre;
     }
 
+    .sync-panel {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+      gap: 18px;
+      margin-top: 34px;
+    }
+
+    .sync-meta,
+    .doc-feed {
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .sync-meta {
+      display: grid;
+      align-content: start;
+      gap: 0;
+    }
+
+    .sync-item {
+      display: grid;
+      gap: 5px;
+      padding: 15px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .sync-item:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .sync-label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sync-value {
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+    }
+
+    .sync-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: inherit;
+      font-weight: 760;
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--warning);
+      box-shadow: 0 0 0 5px rgba(255, 200, 107, 0.1);
+    }
+
+    .sync-state.ready .sync-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(100, 217, 197, 0.12);
+    }
+
+    .sync-state.error .sync-dot {
+      background: #ef7d7d;
+      box-shadow: 0 0 0 5px rgba(239, 125, 125, 0.12);
+    }
+
+    .doc-feed h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .doc-feed > p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .doc-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.025);
+      text-decoration: none;
+    }
+
+    .doc-item:hover {
+      border-color: rgba(100, 217, 197, 0.45);
+      background: rgba(100, 217, 197, 0.06);
+    }
+
+    .doc-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .doc-kind {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
     footer {
       margin-top: 40px;
       padding: 34px 0 46px;
@@ -341,6 +463,7 @@
       .status-card { max-width: 560px; }
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .boundary { grid-template-columns: 1fr; }
+      .sync-panel { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 620px) {
@@ -368,6 +491,7 @@
     </a>
     <nav class="topnav" aria-label="Główna nawigacja">
       <a href="#dokumentacja">Dokumentacja</a>
+      <a href="#github-sync">GitHub Sync</a>
       <a href="#bezpieczenstwo">Bezpieczeństwo</a>
       <a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish" rel="noreferrer">GitHub</a>
     </nav>
@@ -438,6 +562,54 @@
           <h3>Rejestr eksportów i API</h3>
           <p>Potwierdzone kanały, oficjalne źródła oraz jawnie oznaczone luki dowodowe.</p>
         </a>
+        <a class="card" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/tree/main/docs/research/freeze-bundle-v1.0">
+          <span class="card-number">07 / RESEARCH</span>
+          <h3>Freeze Bundle v1.0</h3>
+          <p>Kandydat E0: model OrderIntent, fault injection, Independent Oracle, metryki i progi prerejestracji.</p>
+        </a>
+      </div>
+    </section>
+
+    <section id="github-sync" class="shell">
+      <p class="section-kicker">Automatyczna synchronizacja</p>
+      <h2 class="section-title">Stan strony pochodzi bezpośrednio z gałęzi <code>main</code>.</h2>
+      <p class="section-lead">
+        GitHub Pages publikuje każdą zmianę dokumentacji po scaleniu. Poniższy
+        panel dodatkowo odczytuje bieżący commit i indeks dokumentów przez
+        publiczne GitHub API, więc pokazuje aktualny stan repozytorium bez
+        ręcznej edycji strony.
+      </p>
+
+      <div class="sync-panel">
+        <div class="sync-meta" aria-live="polite">
+          <div class="sync-item">
+            <span class="sync-label">Połączenie</span>
+            <strong id="repo-sync-state" class="sync-value sync-state"><span class="sync-dot" aria-hidden="true"></span>Łączenie z GitHub…</strong>
+          </div>
+          <div class="sync-item">
+            <span class="sync-label">Commit main</span>
+            <a id="repo-commit" class="sync-value" href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/commits/main">sprawdzanie…</a>
+          </div>
+          <div class="sync-item">
+            <span class="sync-label">Ostatnia aktualizacja</span>
+            <span id="repo-updated" class="sync-value">sprawdzanie…</span>
+          </div>
+          <div class="sync-item">
+            <span class="sync-label">Pliki dokumentacji</span>
+            <span id="repo-doc-count" class="sync-value">sprawdzanie…</span>
+          </div>
+        </div>
+
+        <div class="doc-feed">
+          <h3>Indeks dokumentacji z GitHuba</h3>
+          <p>Lista jest generowana automatycznie z drzewa repozytorium.</p>
+          <div id="repo-documents" class="doc-list" aria-live="polite">
+            <span class="doc-item"><span class="doc-name">Pobieranie indeksu…</span><span class="doc-kind">SYNC</span></span>
+          </div>
+          <noscript>
+            <p>JavaScript jest wyłączony. <a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/tree/main/docs">Otwórz dokumentację na GitHubie</a>.</p>
+          </noscript>
+        </div>
       </div>
     </section>
 
@@ -479,5 +651,94 @@ Capability / Policy Gateway
       <span><a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/DISCLAIMER.md">Zastrzeżenia</a> · <a href="https://github.com/KrzysiekSko/broker-intent-mcp-polish/blob/main/LICENSE">Apache-2.0</a></span>
     </div>
   </footer>
+  <script>
+    (() => {
+      const owner = "KrzysiekSko";
+      const repo = "broker-intent-mcp-polish";
+      const api = `https://api.github.com/repos/${owner}/${repo}`;
+      const web = `https://github.com/${owner}/${repo}`;
+      const state = document.getElementById("repo-sync-state");
+      const commitLink = document.getElementById("repo-commit");
+      const updated = document.getElementById("repo-updated");
+      const docCount = document.getElementById("repo-doc-count");
+      const documentList = document.getElementById("repo-documents");
+
+      const labelFor = (path) => {
+        if (/^docs\/research\/[^/]+\/README\.md$/.test(path)) {
+          return path.split("/")[2].replaceAll("-", " ");
+        }
+        return path
+          .replace(/^docs\//, "")
+          .replace(/\.(md|ya?ml|json|txt)$/i, "")
+          .replaceAll("/", " · ")
+          .replaceAll("-", " ");
+      };
+
+      const kindFor = (path) => {
+        if (path.includes("/research/")) return "RESEARCH";
+        if (path.includes("/rfcs/")) return "RFC";
+        if (path.includes("/compliance/")) return "COMPLIANCE";
+        return "DOC";
+      };
+
+      const isIndexEntry = (path) =>
+        /^docs\/[^/]+\.md$/i.test(path) ||
+        /^docs\/rfcs\/[^/]+\.md$/i.test(path) ||
+        /^docs\/compliance\/[^/]+\.md$/i.test(path) ||
+        /^docs\/research\/[^/]+\/README\.md$/i.test(path);
+
+      Promise.all([
+        fetch(`${api}/commits/main`, { headers: { Accept: "application/vnd.github+json" } }),
+        fetch(`${api}/git/trees/main?recursive=1`, { headers: { Accept: "application/vnd.github+json" } })
+      ])
+        .then(async ([commitResponse, treeResponse]) => {
+          if (!commitResponse.ok || !treeResponse.ok) {
+            throw new Error(`GitHub API: ${commitResponse.status}/${treeResponse.status}`);
+          }
+
+          const [commit, tree] = await Promise.all([commitResponse.json(), treeResponse.json()]);
+          const allDocs = tree.tree.filter((item) => item.type === "blob" && item.path.startsWith("docs/") && item.path !== "docs/index.html");
+          const entries = allDocs
+            .filter((item) => isIndexEntry(item.path))
+            .sort((a, b) => {
+              const researchOrder = Number(b.path.includes("/research/")) - Number(a.path.includes("/research/"));
+              return researchOrder || a.path.localeCompare(b.path, "pl");
+            });
+
+          state.classList.add("ready");
+          state.lastChild.textContent = "Zsynchronizowano";
+          commitLink.textContent = `${commit.sha.slice(0, 7)} · ${commit.commit.message.split("\n")[0]}`;
+          commitLink.href = commit.html_url;
+          updated.textContent = new Intl.DateTimeFormat("pl-PL", {
+            dateStyle: "long",
+            timeStyle: "short",
+            timeZone: "Europe/Warsaw"
+          }).format(new Date(commit.commit.committer.date));
+          docCount.textContent = `${allDocs.length} plików na main`;
+
+          documentList.replaceChildren(...entries.map((item) => {
+            const link = document.createElement("a");
+            const name = document.createElement("span");
+            const kind = document.createElement("span");
+            link.className = "doc-item";
+            link.href = `${web}/blob/main/${item.path}`;
+            name.className = "doc-name";
+            name.textContent = labelFor(item.path);
+            kind.className = "doc-kind";
+            kind.textContent = kindFor(item.path);
+            link.append(name, kind);
+            return link;
+          }));
+        })
+        .catch(() => {
+          state.classList.add("error");
+          state.lastChild.textContent = "GitHub API chwilowo niedostępne";
+          commitLink.textContent = "Otwórz historię commitów";
+          updated.textContent = "Dane pozostają dostępne w repozytorium";
+          docCount.textContent = "Otwórz katalog docs";
+          documentList.innerHTML = `<a class="doc-item" href="${web}/tree/main/docs"><span class="doc-name">Dokumentacja na GitHubie</span><span class="doc-kind">FALLBACK</span></a>`;
+        });
+    })();
+  </script>
 </body>
 </html>
