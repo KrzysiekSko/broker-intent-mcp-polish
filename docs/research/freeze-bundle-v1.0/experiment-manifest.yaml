@@ -1,0 +1,95 @@
+bundle:
+  id: broker-intent-freeze-bundle-v1.0
+  version: "1.0-candidate"
+  status: CANDIDATE_NOT_FROZEN
+  evidence_level: E0
+  created_on: "2026-08-07"
+  timezone: Europe/Warsaw
+  repository: https://github.com/KrzysiekSko/broker-intent-mcp-polish
+  implementation_authorized: false
+  live_broker_connectivity_allowed: false
+
+research_question: >-
+  Czy w zdefiniowanym zakresie operacyjnym oddzielna warstwa Broker Intent
+  zapewnia przewagę nad certyfikowanym stosem kompozycyjnym i istniejącym
+  middlewarem, która uzasadnia jej koszt, ryzyko i złożoność?
+
+hypotheses:
+  h1: >-
+    Wariant B osiąga prerejestrowaną przewagę w co najmniej jednym primary
+    endpoint bez naruszenia bezwzględnych bramek bezpieczeństwa,
+    niezawodności, regulacji i kosztu operacyjnego.
+  h0: >-
+    Wariant A lub C realizuje wspólny kontrakt równie dobrze albo lepiej, a
+    Wariant B nie uzasadnia dodatkowej warstwy.
+
+scope:
+  reference_jurisdiction: PL_EU
+  data_class: SYNTHETIC
+  execution: NONE
+  dma_hft: OUT_OF_SCOPE
+  broker_credentials: PROHIBITED
+  private_endpoints: PROHIBITED
+  ui_automation: PROHIBITED
+
+variants:
+  a:
+    name: certified_compositional_stack
+    status: PENDING_CERTIFICATION
+  b:
+    name: broker_intent
+    status: SPECIFICATION_CANDIDATE
+  c:
+    name: existing_middleware
+    status: PENDING_SELECTION
+  d:
+    name: oms_absorption_test
+    status: PENDING_SYSTEM_SELECTION
+    role: AUXILIARY
+
+primary_endpoints:
+  - critical_false_allow_count
+  - unauthorized_execution_count
+  - critical_fault_detection_rate
+  - approval_intent_binding_rate
+  - decision_reconstruction_rate
+  - total_risk_adjusted_cost
+
+secondary_endpoints:
+  - integration_lead_time
+  - change_lead_time
+  - mttr
+  - p95_latency
+  - p99_latency
+  - agent_task_success_rate
+  - human_approval_error_rate
+  - developer_onboarding_time
+
+decision_outcomes:
+  - CONTINUE_PRODUCT
+  - PIVOT_SPECIFICATION
+  - PIVOT_ADAPTER_SIDECAR
+  - TRANSITIONAL_BRIDGE
+  - KILL
+
+required_approvals:
+  baseline_panel: []
+  independent_oracle: []
+  security_reviewer: []
+  compliance_reviewer: []
+  statistical_reviewer: []
+
+freeze:
+  allowed: false
+  blockers:
+    - BASELINE_A_NOT_CERTIFIED
+    - VARIANT_C_NOT_SELECTED
+    - VARIANT_D_NOT_INSTANTIATED
+    - ORACLE_NOT_SIGNED
+    - THRESHOLDS_NOT_SOURCED
+    - REGULATORY_REVIEW_NOT_COMPLETE
+    - VRM_DATA_NOT_SUPPLIED
+    - CONCURRENCY_PROFILE_NOT_SOURCED
+    - CONFLICTS_NOT_SIGNED
+  frozen_at: null
+  bundle_sha256: null
