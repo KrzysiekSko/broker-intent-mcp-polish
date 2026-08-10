@@ -1,2 +1,5 @@
 issue_number,title,priority,suggested_owner,url
-123,Example issue,P1,octocat,https://github.com/octocat/Hello-World/issues/123
+1,Critical security vulnerability,P0,security-team,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/1
+2,Fix failing tests in authentication module,P1,john-dev,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/2
+3,Improve documentation for API endpoints,P2,docs-maintainer,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/3
+4,Update dependencies to latest versions,P3,maintainer,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/4
