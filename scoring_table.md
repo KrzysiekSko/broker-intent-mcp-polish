@@ -3,6 +3,11 @@
 This document is the normative MVP policy used by `triage.py` and
 `snapshot_generator.py`.
 
+> **Financial/Contribution Status:** Tokenization system: **NOT IMPLEMENTED**.
+> No contributor, author or project-manager balances currently exist.
+> `snapshot.csv` is used exclusively for workload tracking, not for reputation
+> or payment purposes.
+
 ## Priority labels
 
 Matching is case-insensitive and exact after normalization.

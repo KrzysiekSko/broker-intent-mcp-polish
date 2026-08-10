@@ -10,9 +10,15 @@
 | Status bramki | `PENDING_PUBLIC_REVIEW` |
 | Dopuszczalne rozstrzygnięcia | `Accepted`, `Revised`, `Rejected` |
 | Kod łączący się z rachunkiem | `NIEDOPUSZCZONY W ETAPIE 0` |
+| Tokenizacja / salda wkładu | `NOT_IMPLEMENTED` / brak sald |
 
 Status bramki nie może zostać zmieniony przed zakończeniem konsultacji bez
 formalnego skrócenia okresu i publicznego uzasadnienia tej zmiany.
+
+> **Financial/Contribution Status:** Tokenization system: **NOT IMPLEMENTED**.
+> No contributor, author or project-manager balances currently exist.
+> `snapshot.csv` is used exclusively for workload tracking, not for reputation
+> or payment purposes.
 
 ## Artefakty publiczne
 

@@ -31,11 +31,13 @@ engineering prywatnego API ani automatyzacja UI.
 ## Dokumenty do konsultacji
 
 - [RFC-0001: zakres i architektura](docs/rfcs/0001-initial-scope.md)
+- [RFC-0002: Contribution Ledger v0.1 — Discussion Draft](docs/rfcs/0002-contribution-ledger.md)
 - [Roadmap wdrożenia](docs/ROADMAP.md)
 - [Profil zgodności mBank/eMakler](docs/compliance/emakler-profile.md)
 - [Model zagrożeń](docs/threat-model.md)
 - [Tekst otwierający GitHub Discussions](docs/DISCUSSION_SEED.md)
 - [Zasady współpracy](CONTRIBUTING.md)
+- [Status finansowy i wkładu](docs/governance/contribution-status.md)
 - [Polityka bezpieczeństwa](SECURITY.md)
 - [Zastrzeżenia prawne i produktowe](DISCLAIMER.md)
 
@@ -74,6 +76,17 @@ publicznym API. Każdy taki adapter wymaga oddzielnego RFC i audytu.
 
 Planowana konsultacja RFC trwa 30 dni. Po niej dokument otrzyma status
 `ACCEPTED`, `REVISED` albo `REJECTED`.
+
+## Governance / Contribution
+
+> **Financial/Contribution Status:** Tokenization system: **NOT IMPLEMENTED**.
+> No contributor, author or project-manager balances currently exist.
+> `snapshot.csv` is used exclusively for workload tracking, not for reputation
+> or payment purposes.
+
+RFC-0002 jest wyłącznie szkicem do dyskusji. Nie uruchamia punktów, Genesis
+Block, wynagrodzeń, udziałów ani automatycznego naliczania za role lub aktywność
+w GitHubie.
 
 ## English summary
 

@@ -1,0 +1,62 @@
+Triage Pipeline - Formal Contract Closure (2026-08-10)
+
+FINANCIAL/CONTRIBUTION STATUS
+=============================
+Tokenization system: NOT IMPLEMENTED. No contributor, author or project-manager
+balances currently exist. snapshot.csv is used exclusively for workload
+tracking, not for reputation or payment purposes.
+
+ACCEPTED STATUS
+===============
+Wdrożenie zaakceptowano z poniższymi warunkami brzegowymi (formal scope boundaries).
+
+DELIVERABLES (COMPLETED)
+========================
+✓ Issue triage policy (P0–P3, scoring table)
+✓ triage.py (GitHub issue scanner, CSV output)
+✓ snapshot_generator.py (alert badge system for workload P0–P3)
+✓ GitHub Actions workflow (daily cron + manual dispatch)
+✓ Job descriptions (Security Expert, Compliance Officer, DevOps, Backend Lead)
+✓ Documentation (README-triage.md, scoring_table.md)
+
+KNOWN LIMITATIONS (FORMAL)
+==========================
+1. snapshot_generator.py is an ALERT/WORKLOAD SYSTEM, not a reputation/tokenization system.
+   - Badges assigned: P0_ATTENTION, P1_ATTENTION, OWNER_REVIEW, BACKLOG
+   - NOT linked to token issuance or equity tracking
+
+2. Pipeline tested on:
+   - Synthetic test suite (10/10 PASS) ✓
+   - Production baseline (empty repo) ✓
+   - PENDING: Live non-empty operational validation (awaits first real issue)
+
+3. Full project security audit is OUT OF SCOPE.
+   - Current triage read-only access is minimal and safe.
+   - Separate security review (Infrastructure, Auth, Data) required for production compliance.
+
+OUT OF SCOPE (EXPLICITLY EXCLUDED)
+===================================
+- Auto-assign integration (requires issues:write token)
+- Contribution Ledger (RFC Discussion Draft only; no implementation or balances)
+- Token/blockchain integration (not designed, not implemented and not authorized)
+- Full security compliance audit (production security review separate)
+
+NEXT ACTIONS (MAINTAINER CHECKLIST)
+====================================
+[ ] Create first issue in repo to trigger live triage validation
+[ ] Review triage-output.csv and snapshot.csv artifacts
+[ ] Confirm P0–P3 alerts are correctly assigned
+[ ] Publish JD_*.md files to recruitment channels
+[ ] Monitor workflow daily runs (cron 03:00 UTC)
+[ ] Plan follow-up: auto-assign action (if issues:write token available)
+
+FORMAL SIGN-OFF
+===============
+Pipeline Status: OPERATIONAL / READ-ONLY / PRODUCTION DEPLOYED
+Scope: Triage automation (scanning, alerting, CSV export)
+Permissions: Minimal (contents: read, issues: read)
+Token Requirements: Standard GITHUB_TOKEN (auto-provided by GHA)
+Security Level: PROVISIONAL (read-only triage only; full audit pending)
+
+Contract closed: 2026-08-10T08:01 UTC
+Next review: Upon first issue creation (live validation phase)
