@@ -33,6 +33,7 @@ engineering prywatnego API ani automatyzacja UI.
 - [RFC-0001: zakres i architektura](docs/rfcs/0001-initial-scope.md)
 - [Roadmap wdrożenia](docs/ROADMAP.md)
 - [Profil zgodności mBank/eMakler](docs/compliance/emakler-profile.md)
+- [Analiza API brokerów GPW i architektury MCP](docs/research/gpw-broker-api-landscape-and-mcp-architecture.md)
 - [Model zagrożeń](docs/threat-model.md)
 - [Tekst otwierający GitHub Discussions](docs/DISCUSSION_SEED.md)
 - [Zasady współpracy](CONTRIBUTING.md)
