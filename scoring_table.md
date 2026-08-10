@@ -1,30 +1,47 @@
-Scoring table (MVP)
+# Triage priority and workload table
 
-Cel: przypisanie punktów za wkład, które zasilają reputację i snapshot do ewentualnej tokenizacji.
+This document is the normative MVP policy used by `triage.py` and
+`snapshot_generator.py`.
 
-Priorytety (waga bazowa):
-- P0 = 100 pkt
-- P1 = 40 pkt
-- P2 = 15 pkt
-- P3 = 5 pkt
+## Priority labels
 
-Akcje (przykład mapowania):
-- Zamknięcie issue przypisanego do autora (fix): bazowa waga priority * 1.0
-- Merge PR (feature/bugfix): bazowa waga * 1.2
-- Code review aproved: +5 pkt
-- Triage (oznaczenie priorytetu/owner): +3 pkt
-- Dokumentacja / zmiana README merged: P2 base * 0.5
-- Security audit / vulnerability fix: P0 base * 1.5
+Matching is case-insensitive and exact after normalization.
 
-Bonuses i korekty:
-- Peer validation: +10% jeśli >=2 approvals
-- Penalizacja spam/invalid: -100% (manual override)
+| Priority | Accepted labels | Open-work weight |
+|---|---|---:|
+| P0 | `p0`, `priority:p0`, `critical`, `security`, `blocker`, `sev:0`, `sev0` | 100 |
+| P1 | `p1`, `priority:p1`, `bug`, `regression`, `high`, `sev:1`, `sev1` | 40 |
+| P2 | `p2`, `priority:p2`, `enhancement`, `perf`, `performance`, `important`, `sev:2`, `sev2` | 15 |
+| P3 | no recognized priority label | 5 |
 
-Progi badge (reputacja soulbound):
-- Contributor Bronze: 100 pkt
-- Contributor Silver: 500 pkt
-- Contributor Gold: 1500 pkt
+If labels from multiple rows match, the most severe priority wins.
 
-Uwagi:
-- Punkty są agregowane per GitHub login i zapisywane w snapshot CSV.
-- Maintainer/committee może manualnie korygować wartości (audit log).
+## Owner proposal
+
+Order of evidence:
+
+1. existing GitHub assignee — confidence `HIGH`;
+2. last matching CODEOWNERS rule for a file mentioned in the issue body —
+   confidence `MEDIUM`;
+3. no evidence — empty suggestion, `needs_review=true` and `UNASSIGNED` in the
+   aggregate snapshot.
+
+Recent commit authors are intentionally not used as fallback owners.
+
+## Snapshot badges
+
+| Badge | Condition |
+|---|---|
+| `P0_ATTENTION` | owner has at least one open P0 |
+| `P1_ATTENTION` | no P0 and at least one open P1 |
+| `OWNER_REVIEW` | no P0/P1 and at least one row requires manual owner review |
+| `BACKLOG` | remaining open P2/P3 workload |
+
+`open_score` is the sum of open-work weights. It is a queue-sorting aid only.
+It must not be interpreted as reputation, remuneration, token allocation or
+proof that a person completed any work.
+
+## Human gate
+
+Automation is read-only. A maintainer remains responsible for confirming the
+priority, owner and any subsequent GitHub assignment.

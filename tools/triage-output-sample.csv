@@ -1,5 +1,5 @@
-issue_number,title,priority,suggested_owner,url
-1,Critical security vulnerability,P0,security-team,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/1
-2,Fix failing tests in authentication module,P1,john-dev,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/2
-3,Improve documentation for API endpoints,P2,docs-maintainer,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/3
-4,Update dependencies to latest versions,P3,maintainer,https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/4
+issue_number,title,priority,suggested_owner,owner_source,owner_confidence,needs_review,labels,updated_at,url
+101,Synthetic critical security report,P0,security-team,existing_assignee,HIGH,false,security,2026-08-01T10:00:00Z,https://example.invalid/issues/101
+102,Synthetic authentication regression,P1,backend-team,codeowners_heuristic,MEDIUM,true,regression,2026-08-02T10:00:00Z,https://example.invalid/issues/102
+103,Synthetic documentation update,P2,,unresolved,NONE,true,enhancement,2026-08-03T10:00:00Z,https://example.invalid/issues/103
+104,Synthetic dependency maintenance,P3,,unresolved,NONE,true,,2026-08-04T10:00:00Z,https://example.invalid/issues/104

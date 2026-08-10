@@ -1,4 +1,4 @@
-DevOps Engineer (Sprint / Short-term) 
+DevOps Engineer (Sprint / Short-term)
 
 Cel roli:
 Szybkie odblokowanie CI/CD i środowisk deweloperskich oraz wdrożenie bezpiecznego, repeatable pipeline'u do automatycznego triage i testów. Priorytet: zapewnić developerską produktywność i stabilność deployów.
