@@ -2,7 +2,7 @@
 
 | Pole | Wartość |
 | --- | --- |
-| Wersja | 1.0 |
+| Wersja | 1.1 |
 | Stan dowodowy | E1 — przegląd publicznych źródeł pierwotnych |
 | Data przeglądu | 2026-08-10 |
 | Zakres | Dostęp programistyczny do instrumentów GPW oraz bezpieczny profil integracji MCP |
@@ -150,7 +150,58 @@ rachunku i zleceń. Brakuje jednak jednoznacznego, oficjalnego potwierdzenia WSE
 dla rachunku i API objętych tym raportem. Adapter ma status badawczy do czasu
 uzyskania pisemnej odpowiedzi i wyniku uwierzytelnionego discovery.
 
-### 5.6 Profile bez publicznego API wykonawczego
+### 5.6 XTB xAPI 5.0 — profil historyczny, bez aktywnego połączenia
+
+XTB xAPI było technicznie atrakcyjne dla adaptera MCP, ponieważ historyczny
+interfejs wykorzystywał komunikaty JSON i rozdzielał kanał poleceń od strumienia
+zdarzeń. Dawny model można było odwzorować na narzędzia domenowe bez ciężkiej
+warstwy translacji protokołu. Nie zmienia to aktualnego stanu usługi: XTB
+oficjalnie wyłączyło dostęp przez hosty `xapi.xtb.com` i `ws.xtb.com` 14 marca
+2025 r., a aktualne Centrum Pomocy potwierdza, że dostęp do API nie jest
+dostępny.
+
+Historyczne mapowanie ma obecnie wyłącznie wartość referencyjną:
+
+| Capability Broker Intent / MCP | Historyczna komenda xAPI | Status w projekcie |
+| --- | --- | --- |
+| Odczyt kondycji rachunku | `getMarginLevel` | Fixture/test kontraktu; brak wywołania XTB |
+| Odczyt otwartych transakcji | `getTrades` | Fixture/test kontraktu; brak wywołania XTB |
+| Rozpoznanie instrumentu | `getSymbol` | Fixture/test kontraktu; nie dowodzi zdatności akcji GPW |
+| Utworzenie intencji | lokalny `create_order_intent` | Dozwolone; nie jest zleceniem brokerskim |
+| Wysłanie zlecenia | `tradeTransaction` | Niedozwolone i niewystawiane jako narzędzie MCP |
+| Potwierdzenie wyniku | odpowiedź/status transakcji i strumień zdarzeń | Modelowane wyłącznie na danych syntetycznych |
+
+W historycznym przepływie logowanie identyfikatorem użytkownika i hasłem
+zwracało identyfikator sesji strumieniowej (`streamSessionId`). Prostota tego
+mechanizmu nie jest zaletą bezpieczeństwa: wymagałby on szczególnie silnej
+izolacji sekretów, zakazu przekazywania poświadczeń do LLM, kontroli sesji i
+redakcji logów. Nie znaleziono aktualnego oficjalnego kontraktu REST/OpenAPI,
+który zastępowałby wycofane hosty, dlatego xAPI nie należy opisywać jako obecnie
+dostępnego interfejsu „WebSocket / REST”.
+
+Publiczne pakiety Python, w tym projekt `xapi-python`, są bibliotekami
+społecznościowymi, a nie aktualnym oficjalnym SDK XTB. Sam projekt
+`xapi-python` zawiera komunikat o utracie działania po 14 marca 2025 r. Dawna
+dostępność rachunków demo/real i brak opłaty za API nie mogą być przenoszone na
+stan obecny.
+
+Profil `xtb-legacy-reference` służy jedynie do:
+
+- testowania broker-neutralnego kontraktu adaptera na zapisanych fixture'ach;
+- porównania semantyki zdarzeń i błędów z aktywnymi API innych brokerów;
+- zachowania wiedzy migracyjnej bez poświadczeń i bez ruchu do prywatnych
+  endpointów;
+- przygotowania warunkowej ścieżki migracji, gdyby XTB opublikowało nowe,
+  autoryzowane API.
+
+Reverse engineering xStation, przechwytywanie prywatnych endpointów,
+automatyzacja przeglądarki i użycie dawnych hostów pozostają poza zakresem.
+Ponowne otwarcie adaptera wymaga nowego oficjalnego komunikatu XTB, aktualnej
+dokumentacji, pisemnej zgody na automatyzację, środowiska demo oraz potwierdzenia
+obsługi konkretnych instrumentów GPW. Historyczna obecność `getSymbol` lub
+`tradeTransaction` nie jest dowodem dostępu do rynku kasowego GPW.
+
+### 5.7 Profile bez publicznego API wykonawczego
 
 Dla eMaklera, BM Alior i BM Pekao należy używać wyłącznie udokumentowanych
 kanałów. Eksport, DDE albo aplikacja kliencka mogą zasilać analizę read-only,
@@ -298,6 +349,7 @@ wywołania adaptera, odpowiedzi brokera i pełnej reconciliacji.
 | `saxo-candidate` | Sandbox po OAuth, instrument discovery i potwierdzeniu zdatności GPW |
 | `exante-candidate` | Demo/professional po ocenie progu, umowy i kosztów |
 | `tradernet-candidate` | Read-only research do czasu potwierdzenia WSE |
+| `xtb-legacy-reference` | Wyłącznie fixture'y i testy kontraktu; brak połączenia, logowania i execution |
 
 Żaden profil kandydujący nie powinien eksponować `place_order` w publicznym
 serwerze przed przejściem pełnej bramki bezpieczeństwa.
@@ -385,6 +437,9 @@ human authorizes, broker executes, reconciliation confirms, audit records.
 - XTB: [aktualna informacja o wycofaniu API](https://www.xtb.com/pl/centrum-pomocy/platformy-tradingowe-5/czy-xtb-oferuje-narzedzia-automatyzacji-inwestowania),
   [komunikat z 14 marca 2025 r.](https://www.xtb.com/pl/aktualnosci?page=63).
 
+Materiał wtórny, używany wyłącznie do rekonstrukcji historycznej semantyki
+xAPI: [`xapi-python` — komunikat deprecation](https://github.com/pawelkn/xapi-python).
+
 ### Infrastruktura i standardy
 
 - GPW: [Market Data](https://www.gpw.pl/market-data).
@@ -402,4 +457,5 @@ human authorizes, broker executes, reconciliation confirms, audit records.
 
 | Wersja | Data | Zmiana |
 | --- | --- | --- |
+| 1.1 | 2026-08-10 | Dodano historyczny profil XTB xAPI/MCP, mapowanie capability oraz jednoznaczną blokadę aktywnego adaptera po wycofaniu usługi. |
 | 1.0 | 2026-08-10 | Pierwszy audyt publicznych interfejsów GPW, korekta tez wejściowych i referencyjna architektura MCP/Broker Intent. |
