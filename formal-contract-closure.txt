@@ -1,5 +1,11 @@
 Triage Pipeline - Formal Contract Closure (2026-08-10)
 
+FINANCIAL/CONTRIBUTION STATUS
+=============================
+Tokenization system: NOT IMPLEMENTED. No contributor, author or project-manager
+balances currently exist. snapshot.csv is used exclusively for workload
+tracking, not for reputation or payment purposes.
+
 ACCEPTED STATUS
 ===============
 Wdrożenie zaakceptowano z poniższymi warunkami brzegowymi (formal scope boundaries).
@@ -31,8 +37,8 @@ KNOWN LIMITATIONS (FORMAL)
 OUT OF SCOPE (EXPLICITLY EXCLUDED)
 ===================================
 - Auto-assign integration (requires issues:write token)
-- Reputation system (architectural foundation only; legal review needed)
-- Token/blockchain integration (framework prepared; implementation out of contract)
+- Contribution Ledger (RFC Discussion Draft only; no implementation or balances)
+- Token/blockchain integration (not designed, not implemented and not authorized)
 - Full security compliance audit (production security review separate)
 
 NEXT ACTIONS (MAINTAINER CHECKLIST)

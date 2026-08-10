@@ -3,6 +3,11 @@
 **Scan Date**: 2026-08-10T08:02 UTC  
 **Workflow Run**: https://github.com/KrzysiekSko/broker-intent-mcp-polish/actions/runs/31360536677
 
+> **Financial/Contribution Status:** Tokenization system: **NOT IMPLEMENTED**.
+> No contributor, author or project-manager balances currently exist.
+> `snapshot.csv` is used exclusively for workload tracking, not for reputation
+> or payment purposes.
+
 ## Summary
 | Priority | Count | Status |
 |----------|-------|--------|

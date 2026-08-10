@@ -46,6 +46,11 @@ no open issues.
 
 ## Decision boundaries
 
+> **Financial/Contribution Status:** Tokenization system: **NOT IMPLEMENTED**.
+> No contributor, author or project-manager balances currently exist.
+> `snapshot.csv` is used exclusively for workload tracking, not for reputation
+> or payment purposes.
+
 - A suggestion is not an assignment. Rows other than `existing_assignee` must
   be confirmed by a maintainer.
 - Missing ownership is emitted as `UNASSIGNED`; it is never guessed from recent

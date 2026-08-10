@@ -37,6 +37,18 @@ interfejsu klienta.
 4. Podsumowanie argumentów i decyzja maintainerów.
 5. ADR oraz implementacja dopiero po `Accepted`.
 
+## Status uznawania wkładu
+
+> **Financial/Contribution Status:** Tokenization system: **NOT IMPLEMENTED**.
+> No contributor, author or project-manager balances currently exist.
+> `snapshot.csv` is used exclusively for workload tracking, not for reputation
+> or payment purposes.
+
+Do czasu zaakceptowania RFC-0002 projekt nie przyznaje punktów za commity,
+pull requesty, review, autorstwo, architekturę ani zarządzanie. Tytuł lub rola
+nie tworzą salda. Ewentualne historyczne wpisy będą wymagały niezależnego
+review i nie mogą zostać zatwierdzone przez beneficjenta.
+
 ## Pull request
 
 - jeden logiczny zakres;
