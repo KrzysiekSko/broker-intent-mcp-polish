@@ -1,189 +1,281 @@
-"""
-Simple GitHub issue triage script.
+"""Generate a deterministic, read-only triage report for GitHub issues.
 
-Usage:
-  set GITHUB_TOKEN environment variable (recommended) or pass --token
-  python triage.py owner/repo
-
-Outputs CSV to stdout with columns: issue_number,title,priority,suggested_owner,url
-
-Heuristics:
- - P0: label contains critical, security, production, blocker
- - P1: label contains bug, regression, high
- - P2: label contains enhancement, perf, important
- - P3: otherwise
-
-Owner suggestion order:
- - CODEOWNERS match for files mentioned in issue (if any)
- - CODEOWNERS default (root wildcard)
- - Most recent commit author(s)
-
-Note: This script uses only the REST API and requires GITHUB_TOKEN for private repos or higher rate limits.
+The script never modifies issues or assignments. It reads issue labels,
+existing assignees and CODEOWNERS, then writes a CSV for human review.
+Authentication is accepted only through the GITHUB_TOKEN environment variable.
 """
 
-import os
-import sys
-import re
-import csv
+from __future__ import annotations
+
 import argparse
-import requests
-from urllib.parse import quote_plus
+import base64
+import csv
+import fnmatch
+import json
+import os
+import re
+import sys
+from pathlib import PurePosixPath
+from typing import Iterable
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
+
 
 GITHUB_API = "https://api.github.com"
+GITHUB_API_VERSION = "2022-11-28"
+OWNER_REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+FILE_PATH_RE = re.compile(r"(?<![\w/])([\w@+.,() -]+(?:/[\w@+.,() -]+)+\.[A-Za-z0-9]+)")
 
 PRIORITY_LABELS = {
-    'p0': ['critical', 'security', 'production', 'blocker', 'sev:0', 'sev0'],
-    'p1': ['bug', 'regression', 'high', 'sev:1', 'sev1'],
-    'p2': ['enhancement', 'perf', 'performance', 'important', 'sev:2', 'sev2'],
+    "P0": {"p0", "priority:p0", "critical", "security", "blocker", "sev:0", "sev0"},
+    "P1": {"p1", "priority:p1", "bug", "regression", "high", "sev:1", "sev1"},
+    "P2": {"p2", "priority:p2", "enhancement", "perf", "performance", "important", "sev:2", "sev2"},
 }
 
+CSV_FIELDS = [
+    "issue_number",
+    "title",
+    "priority",
+    "suggested_owner",
+    "owner_source",
+    "owner_confidence",
+    "needs_review",
+    "labels",
+    "updated_at",
+    "url",
+]
 
-def get_headers(token=None):
-    headers = {'Accept': 'application/vnd.github.v3+json'}
-    if not token:
-        token = os.environ.get('GITHUB_TOKEN')
+
+def get_headers(token: str | None = None) -> dict[str, str]:
+    token = token or os.environ.get("GITHUB_TOKEN")
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": GITHUB_API_VERSION,
+        "User-Agent": "broker-intent-triage/1.0",
+    }
     if token:
-        headers['Authorization'] = f'token {token}'
+        headers["Authorization"] = f"Bearer {token}"
     return headers
 
 
-def fetch_issues(owner, repo, token=None, state='open', per_page=100, max_pages=5):
-    headers = get_headers(token)
-    issues = []
-    for page in range(1, max_pages+1):
-        url = f"{GITHUB_API}/repos/{owner}/{repo}/issues?state={state}&per_page={per_page}&page={page}"
-        r = requests.get(url, headers=headers)
-        if r.status_code != 200:
-            raise SystemExit(f"Failed to fetch issues: {r.status_code} {r.text}")
-        page_items = r.json()
-        if not page_items:
+def github_get_json(
+    url: str,
+    token: str | None = None,
+    *,
+    not_found_ok: bool = False,
+) -> tuple[object | None, object | None]:
+    request = Request(url, headers=get_headers(token))
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.load(response), response.headers
+    except HTTPError as error:
+        if not_found_ok and error.code == 404:
+            return None, None
+        raise RuntimeError(f"GitHub API returned HTTP {error.code} for {url}") from error
+    except URLError as error:
+        raise RuntimeError(f"GitHub API is unavailable for {url}: {error.reason}") from error
+
+
+def fetch_issues(
+    owner: str,
+    repo: str,
+    token: str | None = None,
+    *,
+    state: str = "open",
+    per_page: int = 100,
+    max_pages: int = 10,
+) -> list[dict]:
+    issues: list[dict] = []
+    for page in range(1, max_pages + 1):
+        query = urlencode({"state": state, "per_page": per_page, "page": page})
+        url = f"{GITHUB_API}/repos/{owner}/{repo}/issues?{query}"
+        raw_items, _ = github_get_json(url, token)
+        if not isinstance(raw_items, list):
+            raise RuntimeError("GitHub issues response is not a list")
+        if not raw_items:
             break
-        # Filter out PRs
-        page_items = [i for i in page_items if 'pull_request' not in i]
-        issues.extend(page_items)
-        if len(page_items) < per_page:
+
+        issues.extend(item for item in raw_items if "pull_request" not in item)
+
+        # Use the unfiltered API page length. A page containing pull requests
+        # must not terminate pagination early.
+        if len(raw_items) < per_page:
             break
     return issues
 
 
-def fetch_codeowners(owner, repo, token=None):
-    headers = get_headers(token)
-    paths = [".github/CODEOWNERS", "docs/CODEOWNERS", "CODEOWNERS"]
-    for p in paths:
-        url = f"{GITHUB_API}/repos/{owner}/{repo}/contents/{quote_plus(p)}"
-        r = requests.get(url, headers=headers)
-        if r.status_code == 200:
-            j = r.json()
-            if j.get('encoding') == 'base64':
-                import base64
-                content = base64.b64decode(j['content']).decode('utf-8', errors='ignore')
-                return parse_codeowners(content)
-        # continue if not found
+def fetch_codeowners(owner: str, repo: str, token: str | None = None) -> list[tuple[str, list[str]]]:
+    for path in (".github/CODEOWNERS", "docs/CODEOWNERS", "CODEOWNERS"):
+        encoded_path = quote(path, safe="/")
+        url = f"{GITHUB_API}/repos/{owner}/{repo}/contents/{encoded_path}"
+        payload, _ = github_get_json(url, token, not_found_ok=True)
+        if not isinstance(payload, dict):
+            continue
+        if payload.get("encoding") != "base64" or not payload.get("content"):
+            continue
+        content = base64.b64decode(payload["content"]).decode("utf-8", errors="strict")
+        return parse_codeowners(content)
     return []
 
 
-def parse_codeowners(content):
-    owners = []  # list of (pattern, [owners])
-    for line in content.splitlines():
-        line = line.strip()
-        if not line or line.startswith('#'):
+def parse_codeowners(content: str) -> list[tuple[str, list[str]]]:
+    rules: list[tuple[str, list[str]]] = []
+    for raw_line in content.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
             continue
-        parts = re.split(r'\s+', line)
-        pattern = parts[0]
-        owners_list = [p.lstrip('@') for p in parts[1:]]
-        owners.append((pattern, owners_list))
-    return owners
+        parts = re.split(r"\s+", line)
+        if len(parts) < 2:
+            continue
+        owners = [part.lstrip("@") for part in parts[1:] if part.startswith("@")]
+        if owners:
+            rules.append((parts[0], owners))
+    return rules
 
 
-def suggest_owner_from_codeowners(owners_list, issue_body):
-    # Try to find file paths in issue body and match patterns simply by substring
-    # Fallback to first owner of root wildcard or pattern '*'
-    files = re.findall(r"[\w\-./]+\.[a-zA-Z0-9]+", issue_body or "")
-    for f in files:
-        for pattern, owners in owners_list:
-            if pattern == '*' or pattern == '/*' or pattern == '/' or pattern == '':
-                return owners[0] if owners else None
-            # simple suffix match
-            pat = pattern.lstrip('/')
-            if f.endswith(pat) or pat in f:
-                return owners[0] if owners else None
-    # root fallback
-    for pattern, owners in owners_list:
-        if pattern == '*' or pattern == '/' or pattern == '/*':
-            return owners[0] if owners else None
-    # otherwise first owner in file
-    if owners_list:
-        return owners_list[0][1][0] if owners_list[0][1] else None
-    return None
+def codeowners_pattern_matches(path: str, pattern: str) -> bool:
+    normalized_path = path.strip().lstrip("/").replace("\\", "/")
+    normalized_pattern = pattern.strip().lstrip("/")
+    if not normalized_path or not normalized_pattern or normalized_pattern.startswith("!"):
+        return False
+    if normalized_pattern in {"*", "**"}:
+        return True
+    if normalized_pattern.endswith("/"):
+        return normalized_path.startswith(normalized_pattern)
+    if "/" not in normalized_pattern:
+        return fnmatch.fnmatchcase(PurePosixPath(normalized_path).name, normalized_pattern)
+    return PurePosixPath(normalized_path).match(normalized_pattern)
 
 
-def recent_commit_authors(owner, repo, token=None, per_page=30):
-    headers = get_headers(token)
-    url = f"{GITHUB_API}/repos/{owner}/{repo}/commits?per_page={per_page}"
-    r = requests.get(url, headers=headers)
-    if r.status_code != 200:
-        return []
-    auths = []
-    for c in r.json():
-        author = c.get('author')
-        if author and author.get('login'):
-            auths.append(author['login'])
-    # dedupe preserving order
-    seen = set()
-    res = []
-    for a in auths:
-        if a not in seen:
-            seen.add(a)
-            res.append(a)
-    return res
+def file_candidates(issue_body: str) -> list[str]:
+    candidates = []
+    for match in FILE_PATH_RE.finditer(issue_body or ""):
+        candidate = match.group(1).strip(" `\"'.,:;()")
+        if candidate and candidate not in candidates:
+            candidates.append(candidate)
+    return candidates
 
 
-def determine_priority(labels):
-    label_names = [l['name'].lower() for l in labels]
-    for p, keywords in PRIORITY_LABELS.items():
-        for k in keywords:
-            for ln in label_names:
-                if k in ln:
-                    return p.upper()
-    # Heuristic: many comments -> higher
-    return 'P3'
+def suggest_owner_from_codeowners(
+    rules: Iterable[tuple[str, list[str]]],
+    issue_body: str,
+) -> str | None:
+    suggested = None
+    for path in file_candidates(issue_body):
+        matched_for_path = None
+        for pattern, owners in rules:
+            if owners and codeowners_pattern_matches(path, pattern):
+                # CODEOWNERS applies the last matching rule.
+                matched_for_path = owners[0]
+        if matched_for_path:
+            suggested = matched_for_path
+            break
+    return suggested
 
 
-def triage(owner_repo, token=None, max_issues=500):
-    owner, repo = owner_repo.split('/')
+def normalize_labels(labels: Iterable[object]) -> list[str]:
+    normalized = []
+    for label in labels:
+        name = label.get("name", "") if isinstance(label, dict) else str(label)
+        name = name.strip().lower()
+        if name:
+            normalized.append(name)
+    return sorted(set(normalized))
+
+
+def determine_priority(labels: Iterable[object]) -> str:
+    names = set(normalize_labels(labels))
+    for priority in ("P0", "P1", "P2"):
+        if names & PRIORITY_LABELS[priority]:
+            return priority
+    return "P3"
+
+
+def owner_suggestion(issue: dict, codeowners: list[tuple[str, list[str]]]) -> tuple[str, str, str]:
+    assignees = issue.get("assignees") or []
+    for assignee in assignees:
+        login = assignee.get("login") if isinstance(assignee, dict) else None
+        if login:
+            return login, "existing_assignee", "HIGH"
+
+    suggested = suggest_owner_from_codeowners(codeowners, issue.get("body") or "")
+    if suggested:
+        return suggested, "codeowners_heuristic", "MEDIUM"
+    return "", "unresolved", "NONE"
+
+
+def safe_csv_text(value: object) -> str:
+    text = "" if value is None else str(value)
+    if text.startswith(("=", "+", "-", "@")):
+        return "'" + text
+    return text
+
+
+def build_rows(issues: Iterable[dict], codeowners: list[tuple[str, list[str]]]) -> list[dict[str, str]]:
+    rows = []
+    for issue in issues:
+        owner, owner_source, confidence = owner_suggestion(issue, codeowners)
+        labels = normalize_labels(issue.get("labels") or [])
+        rows.append(
+            {
+                "issue_number": str(issue["number"]),
+                "title": safe_csv_text(issue.get("title")),
+                "priority": determine_priority(issue.get("labels") or []),
+                "suggested_owner": owner,
+                "owner_source": owner_source,
+                "owner_confidence": confidence,
+                "needs_review": "false" if confidence == "HIGH" else "true",
+                "labels": safe_csv_text(";".join(labels)),
+                "updated_at": safe_csv_text(issue.get("updated_at")),
+                "url": safe_csv_text(issue.get("html_url")),
+            }
+        )
+    priority_rank = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
+    return sorted(rows, key=lambda row: (priority_rank[row["priority"]], int(row["issue_number"])))
+
+
+def write_csv(rows: Iterable[dict[str, str]], output_path: str) -> None:
+    if output_path == "-":
+        stream = sys.stdout
+        close_stream = False
+    else:
+        stream = open(output_path, "w", newline="", encoding="utf-8")
+        close_stream = True
+    try:
+        writer = csv.DictWriter(stream, fieldnames=CSV_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+    finally:
+        if close_stream:
+            stream.close()
+
+
+def triage(owner_repo: str, output_path: str, token: str | None = None) -> int:
+    if not OWNER_REPO_RE.fullmatch(owner_repo):
+        raise ValueError("repo must use the owner/repo format")
+    owner, repo = owner_repo.split("/", 1)
     issues = fetch_issues(owner, repo, token=token)
     codeowners = fetch_codeowners(owner, repo, token=token)
-    recent_auths = recent_commit_authors(owner, repo, token=token)
-
-    writer = csv.writer(sys.stdout)
-    writer.writerow(['issue_number', 'title', 'priority', 'suggested_owner', 'url'])
-    count = 0
-    for i in issues:
-        if count >= max_issues:
-            break
-        num = i['number']
-        title = i['title']
-        body = i.get('body') or ''
-        labels = i.get('labels', [])
-        url = i.get('html_url')
-        priority = determine_priority(labels)
-        owner = None
-        if codeowners:
-            owner = suggest_owner_from_codeowners(codeowners, body)
-        if not owner and recent_auths:
-            owner = recent_auths[0]
-        writer.writerow([num, title, priority, owner or '', url])
-        count += 1
+    rows = build_rows(issues, codeowners)
+    write_csv(rows, output_path)
+    return len(rows)
 
 
-if __name__ == '__main__':
-    p = argparse.ArgumentParser()
-    p.add_argument('repo', help='owner/repo')
-    p.add_argument('--token', help='GitHub token (optional)')
-    args = p.parse_args()
-    token = args.token or os.environ.get('GITHUB_TOKEN')
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("repo", help="GitHub repository in owner/repo form")
+    parser.add_argument("--output", default="-", help="CSV path, or - for stdout")
+    args = parser.parse_args()
+    count = triage(args.repo, args.output, token=os.environ.get("GITHUB_TOKEN"))
+    if args.output != "-":
+        print(f"Triage saved to {args.output}. Open issues: {count}")
+    return 0
+
+
+if __name__ == "__main__":
     try:
-        triage(args.repo, token=token)
-    except Exception as e:
-        print('Error:', e, file=sys.stderr)
-        sys.exit(1)
+        raise SystemExit(main())
+    except (RuntimeError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
