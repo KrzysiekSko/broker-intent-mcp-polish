@@ -24,3 +24,7 @@ Forma zatrudnienia i stawka (sugestia):
 
 Dostarczalne wyniki:
 Raport z audytu, lista priorytetów (P0–P3), zatwierdzony Threat Model, backlog działań naprawczych.
+
+Pakiet startowy:
+- [Security Backlog v0.1](security/SECURITY_BACKLOG.md) — kandydackie strumienie,
+  zależności i Definition of Done; dokument nie zastępuje niezależnego audytu.
