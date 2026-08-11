@@ -84,6 +84,17 @@ The retail eMakler profile does **not** automate login, private endpoints or
 order execution. Executable adapters require an official broker API and a
 separate security/compliance review.
 
+## Author and project governance
+
+This project is maintained by
+[KrzysiekSko](https://github.com/KrzysiekSko) as a public case study in
+Governance-as-Code, regulated agentic systems and compliance-first AI
+architecture.
+
+The repository is an RFC-stage reference architecture. Its governance and
+regulatory materials are open for independent review and do not constitute
+legal advice or certification.
+
 ## Zastrzeżenie
 
 Projekt jest nieoficjalny i nie jest powiązany, sponsorowany ani zatwierdzony
