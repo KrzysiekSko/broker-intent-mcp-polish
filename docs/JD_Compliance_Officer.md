@@ -22,3 +22,21 @@ Forma zatrudnienia i stawka (sugestia):
 
 Dostarczalne wyniki:
 Polityki RODO, DPIA, zestaw wymogów zgodności do backlogu, checklisty audytowe.
+
+### Mandat
+- Zapewnienie pełnej zgodności z RODO oraz regulacjami eMakler przed wdrożeniem produktu na rynek.
+- Odpowiedzialność za przygotowanie i utrzymanie dokumentacji regulacyjnej oraz przeprowadzanie audytów.
+
+### RACI
+| Zadanie | R (Responsible) | A (Accountable) | C (Consulted) | I (Informed) |
+|---|---|---|---|---|
+| Opracowanie polityki RODO | Compliance Officer | Product Owner | Legal Team, Audytor | Zespół developerski |
+| DPIA | Compliance Officer | Compliance Lead | Legal Team | Management |
+| Audyt zewnętrzny | Audytor zewnętrzny | Compliance Officer | Legal Team | Product Owner |
+| Przegląd wymogów regulacyjnych | Compliance Officer | Product Owner | Legal Team | All stakeholders |
+
+### Kryteria odbioru Etapu 0
+- Gotowy i zweryfikowany dokument polityki ochrony danych osobowych.
+- Zatwierdzony raport DPIA z rekomendacjami.
+- Zatwierdzone wyniki audytu zewnętrznego.
+- Formalne zatwierdzenie przez Product Ownera i Management.
