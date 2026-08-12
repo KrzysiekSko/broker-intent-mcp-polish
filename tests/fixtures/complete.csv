@@ -1,0 +1,4 @@
+transaction_id,account,date,amount,description
+tx-1001,ACC123,2024-01-15,1000.50,Initial deposit
+tx-1002,ACC123,2024-02-01,250.00,Dividend
+tx-1003,ACC456,2024-03-10,-50.75,Fee

@@ -1,0 +1,3 @@
+transaction_id,account,date,amount,description
+tx-4001,ACC123,2024-01-15,one_hundred,Non-numeric amount
+tx-4002,ACC123,2024-02-01,200.00,OK row
