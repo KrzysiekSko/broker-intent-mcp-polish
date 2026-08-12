@@ -65,6 +65,34 @@ Adapter wykonawczy może powstać wyłącznie dla oficjalnego, udokumentowanego 
 autoryzowanego interfejsu, np. MQL4 w mForex, umownego FIX/DMA albo brokera z
 publicznym API. Każdy taki adapter wymaga oddzielnego RFC i audytu.
 
+## Kogo szukamy
+
+Projekt jest w fazie RFC i potrzebuje niezależnych recenzentów — nie deklaracji
+poparcia ani zatrudnienia.
+
+- **Independent Compliance/Legal Reviewer** — przegląd zakresu regulacyjnego
+  i granic profilu eMakler: [Issue #11](https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/11).
+- **Independent Security Reviewer** — przegląd threat modelu i granic
+  capabilities: [PR #9](https://github.com/KrzysiekSko/broker-intent-mcp-polish/pull/9)
+  lub nowe issue oznaczone `needs-audit`.
+- **Technical Contributor / Domain Expert** — model domenowy, syntetyczne
+  fixtures i testy: [Discussion #2](https://github.com/KrzysiekSko/broker-intent-mcp-polish/discussions/2)
+  oraz issues oznaczone `help wanted`.
+
+Zasady ról, w tym No Self-Approval i brak obietnicy wynagrodzenia, opisuje
+[CALL_FOR_EXPERTS.md](CALL_FOR_EXPERTS.md).
+
+### Who we're looking for
+
+We need independent reviewers, not endorsements: Compliance/Legal
+([Issue #11](https://github.com/KrzysiekSko/broker-intent-mcp-polish/issues/11)),
+Security/Trust Architecture
+([PR #9](https://github.com/KrzysiekSko/broker-intent-mcp-polish/pull/9)),
+and Technical Governance contributors
+([Discussion #2](https://github.com/KrzysiekSko/broker-intent-mcp-polish/discussions/2)
+and issues labelled `help wanted`). See [CALL_FOR_EXPERTS.md](CALL_FOR_EXPERTS.md)
+for role scope and the No Self-Approval rule.
+
 ## Jak dołączyć do dyskusji
 
 1. Przeczytaj [RFC-0001](docs/rfcs/0001-initial-scope.md).

@@ -9,11 +9,30 @@ realnych zleceń ani przekazywać mu poświadczeń brokerskich.
 
 Nie publikuj podatności zawierającej sekret, dane rachunku lub instrukcję
 obchodzenia zabezpieczeń w publicznym issue. Użyj GitHub Private Vulnerability
-Reporting po jego włączeniu przez właściciela repozytorium.
+Reporting dostępnego w zakładce Security repozytorium.
 
-Do czasu uruchomienia prywatnego kanału można publicznie zgłaszać wyłącznie
-problemy projektowe pozbawione danych wrażliwych, oznaczając je etykietą
-`security-design`.
+GitHub Private Vulnerability Reporting jest obecnie włączony dla tego
+repozytorium.
+
+Problemy projektowe pozbawione danych wrażliwych można zgłaszać publicznie,
+oznaczając je etykietą `security-design`.
+
+## Early independent review (pre-implementation)
+
+Independent security and compliance practitioners are welcome to review the
+threat model, capability boundaries and audit-trail design **before any
+executable code exists**. This is separate from vulnerability reporting.
+
+- Public review of the architecture, threat model or capability matrix may be
+  submitted through a GitHub Discussion or an issue labelled `needs-audit`.
+  Findings must not contain secrets, account data or step-by-step bypass
+  instructions.
+- Concrete, exploitable vulnerabilities must not be reported in a public
+  issue. Use Private Vulnerability Reporting from the repository's Security
+  tab.
+
+No review, comment or participation constitutes a certification, audit opinion
+or formal compliance sign-off.
 
 ## Informacje, których nie wolno publikować
 
