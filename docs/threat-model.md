@@ -23,6 +23,9 @@
 | Zbyt szeroki scope MCP | eskalacja uprawnień | capability registry i least privilege |
 | Równoległe wywołania | race condition | transakcje DB i optimistic locking |
 | Kompromitacja klienta AI | nadużycie narzędzi | policy engine niezależny od modelu |
+| Administrator zmienia audit trail | utrata dowodowości | łańcuch hashy, podpis poza storage i niezależna weryfikacja eksportu |
+| Fałszywe ręczne wykonanie | błędny stan i ślad decyzji | potwierdzenie brokera, porównanie pól i status `MATCH`/`CONFLICT`/`UNVERIFIED` |
+| Łączenie ról | obejście kontroli | separacja użytkownika, administratora polityki i audytora |
 
 ## Niezmienniki
 
@@ -32,6 +35,10 @@
 4. Jedna intencja ma jeden hash i skończony TTL.
 5. W profilu eMakler wykonanie zawsze pozostaje ręczne.
 6. Żaden import nie może zawierać instrukcji zmieniającej politykę serwera.
+7. Zmiana albo usunięcie audit event musi być wykrywalne przy weryfikacji
+   łańcucha i podpisu.
+8. Brak potwierdzenia brokera oznacza `UNVERIFIED`, a nie potwierdzone
+   wykonanie.
 
 ## Testy przed v1.0
 

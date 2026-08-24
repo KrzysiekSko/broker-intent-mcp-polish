@@ -148,7 +148,10 @@ nie może być przedstawiany jako stan live.
 
 `generate_manual_order_ticket` prezentuje dokładnie ten sam hash i wszystkie
 parametry. Użytkownik samodzielnie przepisuje je do oficjalnego kanału.
-`record_manual_execution` rejestruje później dane z potwierdzenia brokera.
+`record_manual_execution` przyjmuje potwierdzenie brokera jako źródło oraz
+porównuje jego dostępne pola z intencją. Wynik ma status `MATCH`, `CONFLICT`
+albo `UNVERIFIED`; brak potwierdzenia nie może być oznaczony jako wykonanie
+zgodne z intencją.
 
 Przyszły oficjalny adapter wykonawczy musi wymagać zatwierdzenia dokładnego
 hash, mieć krótki TTL i odrzucać duplikaty.
@@ -161,6 +164,16 @@ hash, mieć krótki TTL i odrzucać duplikaty.
 - Każda wycena podaje źródło, czas, opóźnienie i licencję.
 - Interfejs danych mStatica/DDE nie oznacza prawa do redystrybucji.
 - Sekrety i PII nie mogą trafić do promptu, argumentów ani logów.
+- Audit event zawiera numer sekwencji, hash poprzedniego zdarzenia i hash
+  payloadu; łańcuch jest podpisywany kluczem niedostępnym dla administratora
+  storage. Weryfikacja eksportu audytu musi wykrywać brak i zmianę wpisów.
+- Role: użytkownik zatwierdza intencję, administrator polityki zmienia reguły,
+  a audytor ma dostęp tylko do odczytu. Jedna tożsamość nie może łączyć tych
+  ról bez jawnego wyjątku audytowego.
+- PII i potwierdzenia brokera są szyfrowane w spoczynku, mają udokumentowany
+  okres retencji oraz procedurę eksportu/usunięcia. Klucze są rotowane, a
+  kompromitacja klucza lub integralności audytu uruchamia kill switch i
+  procedurę incydentową.
 
 ## 10. Minimalne kryteria v1.0
 
