@@ -68,6 +68,22 @@ zakazu redystrybucji.
 
 ## 5. Otwarte braki
 
+### Weryfikacja semantyki CSV — 2026-08-24
+
+Publiczny przewodnik potwierdza eksport CSV/PDF dla wymienionych list, lecz
+nie publikuje kontraktu pliku CSV. Poniższe pola są widoczne w interfejsie
+zleceń, transakcji lub portfela, ale **nie są potwierdzonymi nazwami kolumn
+CSV** i nie mogą stanowić podstawy parsera.
+
+| Pole / cecha | Typ / format | Puste? | Status | Źródło |
+|---|---|---|---|---|
+| strona kupno/sprzedaż, walor, giełda, liczba, limit/kurs | nieustalony | nieustalone | `UNCONFIRMED_CSV_SCHEMA` | Przewodnik eMakler 3.0, dostęp 2026-08-24 |
+| data/czas, waluta, identyfikator zlecenia lub transakcji | nieustalony | nieustalone | `UNCONFIRMED_CSV_SCHEMA` | brak publicznej specyfikacji |
+| delimiter, kodowanie, locale liczb, strefa czasowa, kolejność kolumn | nieustalony | n/d | `UNCONFIRMED_CSV_SCHEMA` | brak publicznej specyfikacji |
+
+Wniosek: parser produkcyjny pozostaje zablokowany; dopuszczalne są wyłącznie
+fixtures syntetyczne z jawną, repozytoryjną wersją schematu.
+
 - brak opublikowanej specyfikacji schematów CSV;
 - brak gwarancji stabilności nazw i kolejności kolumn;
 - brak potwierdzonego, kompletnego eksportu aktualnego portfela z detalami
