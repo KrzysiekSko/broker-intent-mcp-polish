@@ -1,0 +1,29 @@
+schema_version: '1.0'
+
+repository:
+  name: KrzysiekSko/broker-intent-mcp-polish
+
+governance:
+  baseline:
+    pack: core
+    version: 1.0.0
+    commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
+    sha256: a4b567251b2d556a3452a46fbe193dd82c7b9bc7c4e716fe9f89bc771155830d
+
+  policy_packs:
+    - pack: ai-governance
+      version: 1.0.0
+      commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
+      sha256: d169a5645eff8c84fa80140c9d180014e7a614cca776e9912ddd1284fa3179d6
+
+    - pack: mcp-governance
+      version: 1.0.0
+      commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
+      sha256: b509ffff1856748334f2e44d829af51e401bf54027773eef792d4ec65690d4e9
+
+    - pack: evidence-assurance
+      version: 1.0.0
+      commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
+      sha256: 919f3a17168489dcb897a8ead868ed138eb644fc138432354bed52d5074519e1
+
+  local_policy_dir: .hermes/policies/local/
