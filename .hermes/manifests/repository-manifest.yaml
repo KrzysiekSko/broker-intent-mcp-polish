@@ -7,23 +7,23 @@ governance:
   baseline:
     pack: core
     version: 1.0.0
-    commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
-    sha256: a4b567251b2d556a3452a46fbe193dd82c7b9bc7c4e716fe9f89bc771155830d
+    commit: d3047e88f178f3ea26d2497a2ac27e200c4fd6ea
+    sha256: acebfc5d874ba9c99eb07ddb0f771c1f6d8f0375681ef3ebb753516314e36e7b
 
   policy_packs:
     - pack: ai-governance
       version: 1.0.0
-      commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
-      sha256: d169a5645eff8c84fa80140c9d180014e7a614cca776e9912ddd1284fa3179d6
+      commit: d3047e88f178f3ea26d2497a2ac27e200c4fd6ea
+      sha256: c8e57678a17b034dc5bd9aba7401e1b703ac9abef4f8a8276ad3135f3dd218b5
 
     - pack: mcp-governance
       version: 1.0.0
-      commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
-      sha256: b509ffff1856748334f2e44d829af51e401bf54027773eef792d4ec65690d4e9
+      commit: d3047e88f178f3ea26d2497a2ac27e200c4fd6ea
+      sha256: 3a4d1739603f96ce789ff0712c1e789e43cc16a5f07cd98424375eb201211dea
 
     - pack: evidence-assurance
       version: 1.0.0
-      commit: 3eb1b926adbdebd685f3e9e4ba26349c186292d6
-      sha256: 919f3a17168489dcb897a8ead868ed138eb644fc138432354bed52d5074519e1
+      commit: d3047e88f178f3ea26d2497a2ac27e200c4fd6ea
+      sha256: 3032204c0e9e29cfe066df69277d3011e4775804da4ff97336a288badee31641
 
   local_policy_dir: .hermes/policies/local/
